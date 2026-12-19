@@ -149,4 +149,4 @@ The main objective is to design and implement a relational database that maintai
 
 ## Orders and Order Items
 
-`Database/03_orders_items.sql` creates the Orders and Order Items tables when they are not already present, then loads the cleaned sample of 750 orders and 859 order items. Run `schema_reference.sql` first, and load the referenced customer, product, and seller records before running this script so its foreign keys can be enforced. The script also includes queries for order status, monthly item sales, seller sales, and delivery performance.
+`Database/03_orders_items.sql` creates the Orders and Order Items tables when they are not already present, then loads the cleaned sample of 750 orders and 859 order items. Run `schema_reference.sql` first, and load the referenced customer, product, and seller records before running this script so its foreign keys can be enforced. Analysis queries are intentionally kept separate from this data-loading script.

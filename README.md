@@ -86,7 +86,8 @@ Olist Ecom/
 │       └── product_category_name_translation.csv
 │
 ├── Database/
-│   └── schema_reference.sql
+│   ├── schema_reference.sql
+│   └── 03_orders_items.sql
 │
 ├── Documentation/
 │
@@ -145,3 +146,7 @@ This project is developed collaboratively using Git and GitHub. Team members wor
 ## Project Purpose
 
 The main objective is to design and implement a relational database that maintains data consistency, establishes relationships between entities, and supports meaningful e-commerce queries and seller performance analysis.
+
+## Orders and Order Items
+
+`Database/03_orders_items.sql` creates the Orders and Order Items tables when they are not already present, then loads the cleaned sample of 750 orders and 859 order items. Run `schema_reference.sql` first, and load the referenced customer, product, and seller records before running this script so its foreign keys can be enforced. The script also includes queries for order status, monthly item sales, seller sales, and delivery performance.

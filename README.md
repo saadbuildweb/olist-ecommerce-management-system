@@ -1,152 +1,327 @@
-# olist-ecommerce-management-system
-A relational database system for managing e-commerce orders, payments, deliveries, customer reviews, and seller performance analytics using SQL.
-## Saad's Contribution – Geolocation & Product Category Translation
-
-Saad was responsible for preparing and inserting data into two database tables:
-
-### 1. Geolocation Table
-
-**Total Records Inserted: 99,802**
-
-The geolocation table contains ZIP code prefixes along with their corresponding latitude, longitude, city, and state information.
-
-The reason for inserting approximately 100,000 records instead of limiting the table to 750 rows is that geolocation data has a different structure from order-based tables.
-
-- A single ZIP code prefix can have multiple geographical coordinate records.
-- The 750 selected orders are linked to customers and sellers from different geographical areas.
-- All relevant geolocation records for the ZIP codes associated with those selected customers and sellers were retained.
-- Multiple coordinates belonging to the same ZIP code were preserved instead of removing them.
-- This helps maintain geographical information and supports location-based analysis.
-
-**Why were all 99,802 records necessary?**
-
-Selecting only 750 geolocation rows could exclude important coordinates associated with the customers and sellers in the selected orders. Therefore, relevant geographical records were retained to preserve data completeness.
-
-The ZIP code prefix was not defined as a Primary Key because multiple records can share the same ZIP code.
-
-### 2. Product Category Name Translation Table
-
-**Total Records Inserted: 71**
-
-This table stores product category names in Portuguese and their corresponding English translations.
-
-All 71 original translation records were retained because this is a reference table rather than an order-based transactional table.
-
-It helps make product categories easier to understand and supports category-based analysis.
-
-### Implementation
-
-- Created both tables according to the shared database schema.
-- Prepared SQL INSERT statements using the cleaned dataset.
-- Inserted 99,802 geolocation records in batches.
-- Inserted all 71 product category translation records.
-- Preserved repeated ZIP code prefixes and geographical coordinates.
-
-### Summary
-
-| Table | Records Inserted |
-|---|---:|
-| Geolocation | 99,802 |
-| Product Category Translation | 71 |
-| **Total** | **99,873** |
-
-The larger geolocation record count is intentional. It preserves the relevant geographical information required by the project rather than forcing every table to contain exactly 750 records.
 # Olist E-Commerce Order, Logistics & Seller Analytics Management System
 
-## Project Overview
-This project is a Database Systems Lab project based on the Brazilian E-Commerce Public Dataset by Olist. It focuses on managing and analyzing e-commerce data, including customers, sellers, products, orders, payments, reviews, and geographical information.
+A relational database management project developed using Microsoft SQL Server and the Brazilian E-Commerce Public Dataset by Olist. The project focuses on organizing, managing, and analyzing e-commerce data, including customers, sellers, products, orders, order items, and geographical information.
 
-**Database Management System:** Microsoft SQL Server
+## 1. Project Overview
 
-## Dataset Source
-The original dataset is obtained from Kaggle:
+The Olist E-Commerce Management System is designed to demonstrate how a real-world e-commerce platform can organize its business data using a relational database.
 
-[ Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+The project uses SQL Server to create structured tables, establish relationships between entities, insert cleaned dataset records, and retrieve meaningful information through SQL queries.
+
+The database connects customers, orders, products, sellers, and geographical information to support e-commerce data management and analysis.
+
+## 2. Project Objectives
+
+- Design a relational database for an e-commerce business.
+- Implement Primary Key and Foreign Key constraints.
+- Organize customer, seller, product, and order information.
+- Maintain consistency between related datasets.
+- Perform SQL queries using INNER JOIN and LEFT JOIN.
+- Retrieve customer order and product-selling information.
+- Connect geographical information with customer and seller ZIP codes.
+- Practice database development using Microsoft SQL Server.
+- Collaborate through Git and GitHub.
+
+## 3. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Microsoft SQL Server | Relational Database Management |
+| SQL Server Management Studio (SSMS) | Database development and execution |
+| SQL | Table creation, data insertion and querying |
+| Git | Version control |
+| GitHub | Team collaboration and project hosting |
+| Olist Dataset | Real-world e-commerce data |
+
+## 4. Dataset Source
+
+**Dataset:** Brazilian E-Commerce Public Dataset by Olist
+
+**Source:** [Kaggle – Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
 **License:** CC BY-NC-SA 4.0
 
-## Repository Structure
+The original dataset contains information about Brazilian e-commerce transactions, customers, sellers, products, payments, reviews, and geographical locations.
+
+For this project, a cleaned and related subset was prepared using 750 distinct orders as the main transactional sample.
+
+## 5. Database Structure
+
+The current integrated SQL implementation contains seven tables.
+
+| No. | Table Name | Description |
+|---|---|---|
+| 1 | customers | Stores customer information |
+| 2 | orders | Stores customer order records |
+| 3 | order_items | Stores products included in orders |
+| 4 | products | Stores product details and categories |
+| 5 | sellers | Stores seller information |
+| 6 | geolocation | Stores ZIP code-based geographical coordinates |
+| 7 | product_category_name_translation | Stores Portuguese-to-English product category translations |
+
+**Note:** Payments and reviews are available in the cleaned dataset files, but they are not included in the current seven-table integrated SQL implementation.
+
+## 6. Entity Relationships
+
+The database uses the following main relationships:
+
+### 6.1 Customers and Orders
+
+- Primary Key: `customers.customer_id`
+- Foreign Key: `orders.customer_id`
+- Relationship: One-to-Many (1:N)
+
+One customer can place multiple orders, while each order belongs to one customer.
+
+### 6.2 Orders and Order Items
+
+- Primary Key: `orders.order_id`
+- Foreign Key: `order_items.order_id`
+- Relationship: One-to-Many (1:N)
+
+One order can contain multiple order items.
+
+### 6.3 Products and Order Items
+
+- Primary Key: `products.product_id`
+- Foreign Key: `order_items.product_id`
+- Relationship: One-to-Many (1:N)
+
+One product can appear in multiple order items.
+
+### 6.4 Sellers and Order Items
+
+- Primary Key: `sellers.seller_id`
+- Foreign Key: `order_items.seller_id`
+- Relationship: One-to-Many (1:N)
+
+One seller can be associated with multiple order items.
+
+### 6.5 Geolocation and Customers/Sellers
+
+Geolocation is logically connected with customers and sellers through ZIP code prefixes:
+
+- `customers.customer_zip_code_prefix`
+- `sellers.seller_zip_code_prefix`
+- `geolocation.geolocation_zip_code_prefix`
+
+A ZIP code prefix can have multiple geographical coordinate records. Therefore, the geolocation ZIP code prefix is not used as a unique Primary Key.
+
+These are logical matching relationships rather than direct Foreign Key relationships.
+
+### 6.6 Products and Category Translation
+
+Product categories can be matched with the translation table using:
+
+- `products.product_category_name`
+- `product_category_name_translation.product_category_name`
+
+This relationship allows Portuguese product categories to be displayed in English.
+
+## 7. Dataset Cleaning and Preparation
+
+The cleaned dataset was prepared using the following steps:
+
+- Selected 750 distinct orders with valid customer records.
+- Included related customer records.
+- Included products and sellers referenced by the selected order items.
+- Included associated order items.
+- Retained relevant geographical records for selected customer and seller ZIP prefixes.
+- Preserved all product category translation records.
+- Removed exact duplicate rows.
+- Trimmed unnecessary leading and trailing whitespace.
+- Normalized empty values.
+- Preserved IDs and ZIP code prefixes as text to avoid losing leading zeros.
+- Maintained relationships between the selected transactional records.
+
+## 8. Cleaned Dataset Record Counts
+
+The current integrated database contains the following records:
+
+| Table | Records |
+|---|---:|
+| Customers | 750 |
+| Orders | 750 |
+| Order Items | 859 |
+| Products | 721 |
+| Sellers | 435 |
+| Geolocation | 99,802 |
+| Product Category Translation | 71 |
+| **Total** | **103,368** |
+
+### Why Does Geolocation Contain 99,802 Records?
+
+Geolocation data has a different structure from order-based transactional tables.
+
+A single ZIP code prefix can have multiple latitude and longitude records. Therefore, restricting geolocation to exactly 750 rows could exclude relevant coordinates.
+
+The project retains relevant geographical records associated with the selected customers and sellers to preserve geographical information for location-based analysis.
+
+The ZIP code prefix is not unique in this table, which is why it is not defined as a Primary Key.
+
+### Why Do Other Tables Have Different Record Counts?
+
+Not every table represents one record per order.
+
+For example:
+- One order can contain multiple order items.
+- Multiple orders can reference the same product.
+- Multiple order items can belong to the same seller.
+- Geolocation can contain multiple coordinates for one ZIP code prefix.
+
+Therefore, different record counts are expected in a relational database.
+
+## 9. SQL Implementation
+
+The combined SQL implementation is maintained in:
+
+`Database/OlistDB.sql`
+
+The SQL script includes:
+
+- CREATE TABLE statements.
+- Primary Key constraints.
+- Foreign Key constraints where applicable.
+- INSERT INTO VALUES statements.
+- Actual cleaned dataset records.
+- Dependency-aware table creation and data insertion order.
+
+The geolocation records are inserted in multiple batches because SQL Server supports a maximum of 1,000 row constructors in a single INSERT statement.
+
+## 10. SQL JOIN Operations
+
+SQL JOIN operations are used to retrieve information from multiple related tables.
+
+The project demonstrates the following important queries:
+
+### 10.1 Customer Order Details
+
+Combines the customers and orders tables to retrieve customer information, order IDs, order status, and purchase timestamps.
+
+### 10.2 Complete Order Product Details
+
+Combines orders, order_items, products, and sellers to identify which products were included in an order, their sellers, and their prices.
+
+### 10.3 Product Category Translation
+
+Uses LEFT JOIN to display English translations of product categories where available.
+
+### 10.4 Customer Geographic Information
+
+Connects customers with geolocation records through ZIP code prefixes to retrieve geographical coordinates.
+
+### 10.5 Seller Geographic Information
+
+Connects sellers with geolocation records through ZIP code prefixes to retrieve seller location information.
+
+These queries demonstrate how SQL JOIN operations can extract meaningful information from a relational database.
+
+## 11. How to Run the Project
+
+### Requirements
+
+- Microsoft SQL Server
+- SQL Server Management Studio (SSMS)
+
+### Execution Steps
+
+1. Open SQL Server Management Studio.
+2. Connect to your SQL Server instance.
+3. Create the database:
+
+```sql
+CREATE DATABASE OlistDB;
+GO
+```
+
+4. Refresh the Databases folder.
+5. Open `Database/OlistDB.sql`.
+6. Select the `OlistDB` database.
+7. Execute the SQL script in its provided order.
+8. After successful execution, run the SQL JOIN queries to retrieve information.
+
+**Note:** If the database already exists, do not create it again. Make sure the correct database is selected before executing the SQL script.
+
+## 12. Repository Structure
 
 ```text
-Olist Ecom/
+olist-ecommerce-management-system/
+│
+├── Database/
+│   └── OlistDB.sql
+│
+├── ScreenShots/
+│   └── Database and SQL execution screenshots
 │
 ├── data/
 │   ├── Original Dataset/
 │   │   └── Original Olist CSV files
 │   │
 │   └── Cleaned Dataset/
-│       ├── olist_orders_750.csv
-│       ├── olist_customers_sample.csv
-│       ├── olist_order_items_sample.csv
-│       ├── olist_order_payments_sample.csv
-│       ├── olist_order_reviews_sample.csv
-│       ├── olist_products_sample.csv
-│       ├── olist_sellers_sample.csv
-│       ├── olist_geolocation_relevant.csv
-│       └── product_category_name_translation.csv
-│
-├── Database/
-│   ├── schema_reference.sql
-│   └── 03_orders_items.sql
-│
-├── Documentation/
+│       └── Cleaned and related CSV files
 │
 └── README.md
 ```
 
-## Data Cleaning and Selection
+### Folder Description
 
-The cleaned dataset was prepared using the following rules:
+| Folder/File | Description |
+|---|---|
+| Database/ | Contains the combined SQL database implementation. |
+| ScreenShots/ | Contains screenshots of database creation, SQL execution, tables, and query results. |
+| data/ | Contains original and cleaned Olist datasets. |
+| README.md | Contains project overview, database structure, relationships, dataset details, and team contributions. |
 
-- Selected 750 distinct orders with valid customer records.
-- Included all related order items, payments, and reviews for the selected orders.
-- Included only the products and sellers referenced by the selected order items.
-- Retained relevant geolocation records for the selected customers and sellers.
-- Preserved all product category translation records.
-- Removed exact duplicate rows.
-- Trimmed unnecessary leading and trailing whitespace.
-- Converted empty values into null values.
-- Preserved IDs and ZIP codes as text to avoid losing leading zeros.
-- Maintained relationships between the related tables.
+## 13. Team Contributions
 
-**Note:** Only the orders table contains exactly 750 records. Other tables have different row counts because their relationships are one-to-many.
+This project was developed collaboratively, with team members responsible for different parts of database implementation and documentation.
 
-## Cleaned Dataset Row Counts
+| Team Member | Contribution |
+|---|---|
+| Saad | Geolocation and Product Category Translation tables, data preparation, and insertion of records. |
+| Ali Ahmed | Customers, Sellers, and Products tables, including data preparation and insertion. |
+| Ali Hussain | Orders and Order Items tables, including table creation and data insertion. |
+| Meelad Habib | Preparation and compilation of the complete project report, including project documentation, database explanations, and report formatting. |
 
-| Table | Records |
-|---|---:|
-| Orders | 750 |
-| Customers | 750 |
-| Order Items | 859 |
-| Payments | 780 |
-| Reviews | 747 |
-| Products | 721 |
-| Sellers | 435 |
-| Geolocation | 99,802 |
-| Category Translation | 71 |
+### Team Collaboration
 
-## Database Tables
+Git and GitHub were used to manage project files, maintain individual branches, and integrate contributions into the main branch.
 
-The project contains the following nine main tables:
+## 14. Project Screenshots
 
-1. Customers
-2. Sellers
-3. Products
-4. Orders
-5. Order Items
-6. Order Payments
-7. Order Reviews
-8. Geolocation
-9. Product Category Name Translation
+The `ScreenShots/` folder contains visual evidence of the project implementation, including:
 
-## Team Collaboration
+- Database creation in SQL Server.
+- Table creation and data insertion.
+- Database tables and their records.
+- SQL JOIN query execution.
+- Query results displayed in SSMS.
 
-This project is developed collaboratively using Git and GitHub. Team members work on separate branches and submit Pull Requests for integration into the main branch.
+These screenshots provide evidence of the implemented database and its functionality.
 
-## Project Purpose
+## 15. Learning Outcomes
 
-The main objective is to design and implement a relational database that maintains data consistency, establishes relationships between entities, and supports meaningful e-commerce queries and seller performance analysis.
+Through this project, the team gained practical experience in:
 
-## Orders and Order Items
+- Relational database design.
+- SQL Server table creation and data insertion.
+- Primary Key and Foreign Key constraints.
+- One-to-Many relationships.
+- Data cleaning and relational consistency.
+- INNER JOIN and LEFT JOIN operations.
+- Handling large datasets in SQL Server.
+- GitHub collaboration and version control.
+- Technical documentation and project reporting.
 
-`Database/03_orders_items.sql` creates the Orders and Order Items tables when they are not already present, then loads the cleaned sample of 750 orders and 859 order items. Run `schema_reference.sql` first, and load the referenced customer, product, and seller records before running this script so its foreign keys can be enforced. Analysis queries are intentionally kept separate from this data-loading script.
+## 16. Project Links
+
+- **GitHub Repository:** https://github.com/saadbuildweb/olist-ecommerce-management-system
+- **GitDiagram:** https://gitdiagram.com/saadbuildweb/olist-ecommerce-management-system
+
+## 17. Conclusion
+
+The Olist E-Commerce Order, Logistics & Seller Analytics Management System demonstrates the practical implementation of a relational database using real-world e-commerce data.
+
+The project organizes customer, order, product, seller, and geographical information into structured SQL Server tables. Through relational constraints and SQL JOIN operations, the system demonstrates how multiple datasets can be connected to retrieve meaningful business information.
+
+It provides practical experience in database design, data preparation, SQL implementation, team collaboration, and technical documentation.
